@@ -198,7 +198,7 @@ public class GatherAllInOneExecuteService {
                         device.getLoginName(),
                         device.getLoginPassword(), Global.ALL_IN_ONE});
                 result = this.pyExecUtils.exec(pyCommand);
-                log.info("main.pyc==========:{}", result);
+                log.info("main.exe==========:{}", result);
                 if (StringUtil.isNotEmpty(result) && "1".equals(result)) {
                     publicService.updateSureyingLog(ipv4Id, 3);
                     ipv4Flag = true;

@@ -6,12 +6,16 @@ import org.springframework.stereotype.Component;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Random;
+
 /**
  *   String.format("%tY", new Date())    //2011
  *   String.format("%tm", new Date())   //03
@@ -133,6 +137,57 @@ public class DateTools {
         cal.setTime(date);
         cal.clear(Calendar.SECOND);
         return cal.getTime();
+    }
+    public static String getCurrentTimestamp() {
+        // 获取当前时间
+        Instant now = Instant.now();
+        return String.valueOf(now.toEpochMilli());
+    }
+
+
+    public static String getTimestamp() {
+        // 获取当前时间
+        Instant now = Instant.now();
+
+        // 获取两分钟前的时间
+        Instant twoMinutesAgo = now.minus(2, ChronoUnit.MINUTES);
+
+        // 打印当前时间和两分钟前的时间
+        System.out.println("Current Time: " + now);
+        System.out.println("Two Minutes Ago: " + twoMinutesAgo);
+
+        // 生成随机时间戳
+//        Instant randomTimestamp = generateRandomTimestamp(twoMinutesAgo, now);
+
+        // 获取当前时间和两分钟前时间的 13 位时间戳
+        long currentTimestamp = now.toEpochMilli();
+        long twoMinutesAgoTimestamp = twoMinutesAgo.toEpochMilli();
+
+        // 打印时间戳
+        System.out.println("Current Timestamp (13 digits): " + currentTimestamp);
+        System.out.println("Timestamp Two Minutes Ago (13 digits): " + twoMinutesAgoTimestamp);
+
+        // 生成随机时间戳
+        long randomTimestamp = generateRandomTimestamp(twoMinutesAgoTimestamp, currentTimestamp);
+
+        // 打印随机时间戳
+        System.out.println("Random Timestamp (13 digits): " + randomTimestamp);
+        return String.valueOf(randomTimestamp);
+    }
+    /**
+     * 在指定时间范围内生成一个随机时间戳
+     *
+     * @param start 起始时间戳
+     * @param end   结束时间戳
+     * @return 随机生成的时间戳
+     */
+    public static long generateRandomTimestamp(long start, long end) {
+        if (start > end) {
+            throw new IllegalArgumentException("Start time must be before end time");
+        }
+
+        Random random = new Random();
+        return start + (long) (random.nextDouble() * (end - start));
     }
 
     /**

@@ -51,7 +51,7 @@ public class ResponseUtil {
     }
 
     public static Result add() {
-        return new Result(200, "Successfully added");
+        return new Result(200, "success");
     }
 
     public static Result badArgument() { return fail(400, "参数错误");}
@@ -69,18 +69,18 @@ public class ResponseUtil {
     public static Result badArgument(int code, String message) { return fail(code, message);}
 
     public static Result update() {
-        return new Result(200, "Modify successfully");
+        return new Result(200, "Modify success");
     }
 
     public static Result delete() {
-        return new Result(200, "Successfully delete");
+        return new Result(200, "success delete");
     }
 
     public static Result query(Map data) {
-        return new Result(200, "Successfully query", data);
+        return new Result(200, "success", data);
     }
     public static Result query() {
-        return new Result(200, "Successfully query");
+        return new Result(200, "success");
     }
 
     public static Result prohibitDel() {
@@ -97,9 +97,9 @@ public class ResponseUtil {
         return new Result(500, data);
     }
 
-    public static Result ok(){return new Result(200, "Successfully");}
+    public static Result ok(){return new Result(200, "success");}
 
-    public static Result ok(Object data){return new Result(200, "Successfully", data);}
+    public static Result ok(Object data){return new Result(200, "success", data);}
 
 
     public static Result okMsg(String msg){return new Result(200, msg);}
@@ -116,7 +116,7 @@ public class ResponseUtil {
 
 
 
-    public static Result noContent(){return new Result(204, "Successfully");}
+    public static Result noContent(){return new Result(204, "success");}
 
     public static Result fail(int errno, String errmsg) {
         Result obj = new Result(errno, errmsg);

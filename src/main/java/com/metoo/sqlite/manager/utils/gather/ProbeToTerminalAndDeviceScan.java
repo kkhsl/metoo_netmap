@@ -91,6 +91,7 @@ public class ProbeToTerminalAndDeviceScan {
             terminal.setService(probe.getApplication_protocol());
 
             terminal.setMacvendor(probe.getMac_vendor());
+            terminal.setDevice_type(probe.getDevice_type());
         }
         List<Terminal> terminals = this.terminalService.selectObjByIpv4OrIpv6(probe.getIp_addr(), probe.getIpv6());
         if(terminals.size() <= 0){

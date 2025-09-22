@@ -59,14 +59,15 @@ public class GatherTerminal implements Gather {
                 String vendor = probe.getVendor();
                 String os_gen = probe.getOs_gen();
                 String os = "";
+                String device_type = probe.getDevice_type();
 
                 boolean flag = false;
 
                 String ttls = probe.getTtls();
                 if(StringUtil.isNotEmpty(ttls)){
-                    String[] eles = ttls.split(",");
-                    for (String ele : eles) {
-                        if(Integer.parseInt(ele) > 120 && Integer.parseInt(ele) < 129){
+                    String[] ttlsStr = ttls.split(",");
+                    for (String ttl : ttlsStr) {
+                        if(Integer.parseInt(ttl) > 120 && Integer.parseInt(ttl) < 129){
                             flag = true;
                             os = ConcatenationCharacter
                                     .concatenateWithSpace(":",
@@ -129,6 +130,7 @@ public class GatherTerminal implements Gather {
                     terminal.setOs(os);
                     terminal.setActive_port(activeport);
                     terminal.setService(service);
+                    terminal.setDevice_type(device_type);
                     terminalService.insertGather(terminal);
                     probeService.deleteProbeByIp(ipv4, ipv6);
                 }

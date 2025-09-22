@@ -3,6 +3,8 @@ package com.metoo.sqlite.manager;
 import cn.hutool.core.map.MapUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.util.StringUtil;
+import com.metoo.sqlite.date.api.NetmapApiService;
+import com.metoo.sqlite.date.api.NetmapResultPushApiUtils;
 import com.metoo.sqlite.entity.*;
 import com.metoo.sqlite.gather.factory.gather.thread.Gather;
 import com.metoo.sqlite.gather.factory.gather.thread.GatherFactory;
@@ -76,10 +78,38 @@ public class GatherManagerController {
     private VerifyVendorUtils verifyVendorUtils;
     @Autowired
     private GatherAllInOneService allInOneService;
+    @Autowired
+    private NetmapResultPushApiUtils netmapResultPushApiUtils;
+    @Autowired
+    private NetmapApiService netmapApiService;
 
     @Autowired
     public GatherManagerController(ApiService apiService) {
         this.apiService = apiService;
+    }
+
+    public static void main(String[] args) {
+        JSONObject responseJson = JSONObject.parseObject("");
+    }
+
+    @GetMapping("/survey-results")
+    @ApiOperation(value = "推送测绘结果", notes = "推送测绘结果")
+    public Result pushSurveyResults() {
+        String data = netmapApiService.getNetmapData();
+        String result = netmapResultPushApiUtils.send(data);
+        if(result == null || "".equals(result)){
+            return ResponseUtil.error("推送失败，推送地址错误");
+        }
+        // 解析返回结果
+        JSONObject responseJson = JSONObject.parseObject(result);
+
+        if (responseJson.getInteger("code") == 200 && responseJson.getBoolean("success")) {
+            // API调用成功
+            return ResponseUtil.ok("推送成功");
+        } else {
+            // API调用失败
+            return ResponseUtil.error("推送失败");
+        }
     }
 
     @GetMapping("/main")

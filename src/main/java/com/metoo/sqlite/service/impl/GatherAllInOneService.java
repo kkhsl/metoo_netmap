@@ -5,12 +5,10 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.util.StringUtil;
 import com.metoo.sqlite.api.dto.DeviceSysInfoDTO;
 import com.metoo.sqlite.api.service.IDeviceSysInfoService;
-import com.metoo.sqlite.core.config.application.ApplicationContextUtils;
 import com.metoo.sqlite.core.config.enums.LogStatusType;
 import com.metoo.sqlite.core.config.shiro.ShiroUserHolder;
 import com.metoo.sqlite.entity.*;
@@ -475,6 +473,9 @@ public class GatherAllInOneService {
                         probe.setPort_num("2");
                         probe.setMac(arp.getMac());
                         probe.setMac_vendor(arp.getMacVendor());
+                        if (probe.getScan_time() == null || probe.getScan_time().trim().isEmpty()) {
+                            probe.setScan_time(DateTools.getCreateTime());
+                        }
                         List<Probe> probeList = null;
 
                         if (StringUtil.isNotEmpty(probe.getIp_addr())) {
@@ -831,6 +832,7 @@ public class GatherAllInOneService {
                             terminal.setOs1(deviceSysInfo.getOs());
                             terminal.setCpu(deviceSysInfo.getCpu());
                             terminal.setMac_addresses(deviceSysInfo.getMac_addresses());
+                            terminal.setDevice_type(deviceSysInfo.getDevice_type());
                             this.terminalService.update(terminal);
                         }
                     }

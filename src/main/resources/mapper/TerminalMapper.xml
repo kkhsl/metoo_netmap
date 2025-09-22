@@ -66,6 +66,9 @@
             <if test="os != null and os != ''">
                 os,
             </if>
+            <if test="device_type != null and device_type != ''">
+                device_type,
+            </if>
         </trim>
         <trim prefix="VALUES(" suffix=")" suffixOverrides=",">
             <if test="createTime != null">
@@ -91,6 +94,9 @@
             </if>
             <if test="os != null and os != ''">
                 #{os},
+            </if>
+            <if test="device_type != null and device_type != ''">
+                #{device_type},
             </if>
         </trim>
     </insert>
@@ -122,6 +128,9 @@
             <if test="os != null and os != ''">
                 os,
             </if>
+            <if test="device_type != null and device_type != ''">
+                device_type,
+            </if>
         </trim>
         <trim prefix="VALUES(" suffix=")" suffixOverrides=",">
             <if test="createTime != null">
@@ -147,6 +156,9 @@
             </if>
             <if test="os != null and os != ''">
                 #{os},
+            </if>
+            <if test="device_type != null and device_type != ''">
+                #{device_type},
             </if>
         </trim>
     </insert>
@@ -193,6 +205,9 @@
             <if test="mac_addresses != null and !mac_addresses.isEmpty()">
                 mac_addresses = #{mac_addresses, typeHandler=com.metoo.sqlite.core.config.mybatis.config.json.ListStringToJsonTypeHandler},
             </if>
+            <if test="device_type != null and device_type != ''">
+                device_type = #{device_type},
+            </if>
         </set>
         where id = #{id}
     </update>
@@ -220,6 +235,9 @@
             </if>
             <if test="os != null and os != ''">
                 os = #{os},
+            </if>
+            <if test="device_type != null and device_type != ''">
+                device_type = #{device_type},
             </if>
         </set>
         where id = #{id}

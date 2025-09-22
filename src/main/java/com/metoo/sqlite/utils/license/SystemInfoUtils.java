@@ -154,42 +154,123 @@ public class SystemInfoUtils {
      * @return
      * @throws IOException
      */
+//    public static String getWindowsBiosUUID() {
+//        Process process = null;
+//        Scanner sc = null;
+//        String serial = null;
+//        try {
+//            // wmic bios get serialnumber
+//            process = Runtime.getRuntime().exec(new String[]{"wmic", "bios", "get", "serialnumber"});
+//            process.getOutputStream().close();
+//            sc = new Scanner(process.getInputStream());
+//            sc.next();
+//            serial = sc.next();
+//            if(serial == null || StringUtil.isEmpty(serial)){
+//                try {
+//
+//                    process = Runtime.getRuntime().exec(new String[]{"wmic", "cpu", "get", "processorid"});
+//                    process.getOutputStream().close();
+//                    sc = new Scanner(process.getInputStream());
+//                    sc.next();
+//                    serial = sc.next();
+//                    return serial;
+//                } catch (IOException e) {
+//                    e.printStackTrace();
+//                }
+//            }
+//            return serial;
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//        if(serial == null || StringUtil.isEmpty(serial)){
+//            try {
+//                process = Runtime.getRuntime().exec(new String[]{"wmic", "cpu", "get", "processorid"});
+//                process.getOutputStream().close();
+//                sc = new Scanner(process.getInputStream());
+//                sc.next();
+//                serial = sc.next();
+//                return serial;
+//            } catch (IOException e) {
+//                e.printStackTrace();
+//            }
+//        }
+//        return "NONE";
+//    }
+
+
     public static String getWindowsBiosUUID() {
         Process process = null;
         Scanner sc = null;
         String serial = null;
+
         try {
+            // wmic bios get serialnumber
             process = Runtime.getRuntime().exec(new String[]{"wmic", "bios", "get", "serialnumber"});
             process.getOutputStream().close();
             sc = new Scanner(process.getInputStream());
-            sc.next();
-            serial = sc.next();
-            if(serial == null || StringUtil.isEmpty(serial)){
-                try {
-                    process = Runtime.getRuntime().exec(new String[]{"wmic", "cpu", "get", "processorid"});
-                    process.getOutputStream().close();
-                    sc = new Scanner(process.getInputStream());
-                    sc.next();
-                    serial = sc.next();
-                    return serial;
-                } catch (IOException e) {
-                    e.printStackTrace();
+
+            // 逐行读取输出，跳过表头
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                // 跳过空行和表头行
+                if (line.isEmpty() || line.equalsIgnoreCase("SerialNumber")) {
+                    continue;
                 }
+                serial = line;
+                break;
             }
+
+            if (serial == null || serial.isEmpty()) {
+                // 尝试获取 CPU Processor ID
+                return getCpuProcessorId();
+            }
+
             return serial;
+
         } catch (Exception e) {
             e.printStackTrace();
-        }
-        if(serial == null || StringUtil.isEmpty(serial)){
+            // 发生异常时尝试获取 CPU ID
             try {
-                process = Runtime.getRuntime().exec(new String[]{"wmic", "cpu", "get", "processorid"});
-                process.getOutputStream().close();
-                sc = new Scanner(process.getInputStream());
-                sc.next();
-                serial = sc.next();
-                return serial;
-            } catch (IOException e) {
-                e.printStackTrace();
+                return getCpuProcessorId();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                return "NONE";
+            }
+        } finally {
+            if (sc != null) {
+                sc.close();
+            }
+            if (process != null) {
+                process.destroy();
+            }
+        }
+    }
+
+    private static String getCpuProcessorId() {
+        Process process = null;
+        Scanner sc = null;
+        try {
+            process = Runtime.getRuntime().exec(new String[]{"wmic", "cpu", "get", "processorid"});
+            process.getOutputStream().close();
+            sc = new Scanner(process.getInputStream());
+
+            // 逐行读取输出，跳过表头
+            while (sc.hasNextLine()) {
+                String line = sc.nextLine().trim();
+                // 跳过空行和表头行
+                if (line.isEmpty() || line.equalsIgnoreCase("ProcessorId")) {
+                    continue;
+                }
+                return line;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (sc != null) {
+                sc.close();
+            }
+            if (process != null) {
+                process.destroy();
             }
         }
         return "NONE";

@@ -8,29 +8,32 @@ import com.github.pagehelper.util.StringUtil;
 import com.metoo.sqlite.api.dto.DeviceSysInfoDTO;
 import com.metoo.sqlite.api.service.IDeviceSysInfoService;
 import com.metoo.sqlite.core.config.enums.VersionResultType;
+import com.metoo.sqlite.date.api.NetmapApiService;
+import com.metoo.sqlite.date.api.NetmapResultPushApiUtils;
 import com.metoo.sqlite.entity.*;
 import com.metoo.sqlite.gather.factory.gather.thread.Gather;
 import com.metoo.sqlite.gather.factory.gather.thread.GatherFactory;
 import com.metoo.sqlite.manager.api.remote.VersionManagerRemote;
 import com.metoo.sqlite.manager.api.remote.VersionStatusUpdateRemote;
 import com.metoo.sqlite.manager.utils.gather.ProbeToTerminalAndDeviceScan;
+import com.metoo.sqlite.manager.utils.jx.EncrypUtils;
 import com.metoo.sqlite.manager.utils.jx.JXDataUtils;
 import com.metoo.sqlite.manager.utils.jx.UnitDataUtils;
 import com.metoo.sqlite.service.*;
 import com.metoo.sqlite.service.impl.PublicService;
 import com.metoo.sqlite.utils.Global;
+import com.metoo.sqlite.utils.ResponseUtil;
 import com.metoo.sqlite.utils.date.DateTools;
 import com.metoo.sqlite.utils.encryption.AesEncryptUtils;
 import com.metoo.sqlite.utils.license.SystemInfoUtils;
 import com.metoo.sqlite.vo.LicenseVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.nio.file.Paths;
+import java.io.IOException;
 import java.util.*;
 
 @Slf4j
@@ -38,11 +41,8 @@ import java.util.*;
 @RestController
 public class GatherTestManagerController {
 
-
-
     @Autowired
     private ProbeToTerminalAndDeviceScan probeToTerminalAndDeviceScan;
-
     @Autowired
     private PublicService publicService;
     @Autowired
@@ -64,6 +64,31 @@ public class GatherTestManagerController {
     private IProbeService probeService;
     @Autowired
     private IDeviceSysInfoService deviceSysInfoService;
+    @Autowired
+    private NetmapApiService netmapApiService;
+    @Autowired
+    private NetmapResultPushApiUtils netmapResultPushApiUtils;
+
+    @GetMapping("/netmap")
+    public String netmap(){
+        String data = netmapApiService.getEncryptedData();
+
+        Map params = new HashMap();
+        params.put("unitName", "测试单位");
+        params.put("content", data);
+        String response = netmapResultPushApiUtils.send(JSONObject.toJSONString(params));
+        if(response == null || "".equals(response)){
+            return "推送失败，推送地址错误";
+        }
+        return response;
+    }
+
+
+    @GetMapping("/getNetmapData")
+    public String getNetmapData(){
+        String data = netmapApiService.getNetmapData();
+        return data;
+    }
 
     @GetMapping("/write/device/info")
     public void testWriteDeviceInfo(){
@@ -150,7 +175,6 @@ public class GatherTestManagerController {
         String data = unitDataUtils.getEncryptedDataByUnit();
         return data;
     }
-
 
 
     @GetMapping("/status")

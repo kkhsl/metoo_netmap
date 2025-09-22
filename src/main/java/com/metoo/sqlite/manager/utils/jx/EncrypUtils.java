@@ -48,7 +48,7 @@ public class EncrypUtils {
 //    private static String keyHex = "3451276098bacefc7723456789aaffef";
 //    private static String ivHex = "badefc33214568704abcdef564980721";
 
-    public static String encrypt(String plainText) throws Exception {
+    public static String encrypt(String plainText) {
 
         byte[] keyBytes = Hex.decode("3451276098bacefc7723456789aaffef");
 
@@ -77,10 +77,15 @@ public class EncrypUtils {
 
         int outputLength = cipher.processBytes(input, 0, input.length, output, 0);
 
-        cipher.doFinal(output, outputLength);
+        try {
+            cipher.doFinal(output, outputLength);
+            // 加密结果
+            return Hex.toHexString(output).toUpperCase();
+        } catch (InvalidCipherTextException e) {
+            e.printStackTrace();
+        }
 
-        // 加密结果
-        return Hex.toHexString(output).toUpperCase();
+       return "";
     }
 
 

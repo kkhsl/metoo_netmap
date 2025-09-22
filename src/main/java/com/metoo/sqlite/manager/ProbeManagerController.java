@@ -13,6 +13,7 @@ import com.metoo.sqlite.service.IArpService;
 import com.metoo.sqlite.service.IMacVendorService;
 import com.metoo.sqlite.service.IProbeResultService;
 import com.metoo.sqlite.service.IProbeService;
+import com.metoo.sqlite.utils.date.DateTools;
 import com.metoo.sqlite.utils.net.Ipv6Utils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +82,9 @@ public class ProbeManagerController {
                             probe.setMac_vendor(arpList.get(0).getMacVendor());
                             // 删除已找到匹配的arp数据
 //                            arpService.delete(arpList.get(0).getId());
+                            if (probe.getScan_time() == null || probe.getScan_time().trim().isEmpty()) {
+                                probe.setScan_time(DateTools.getCreateTime());
+                            }
                         }
                     }
                     this.probeService.insert(probe);

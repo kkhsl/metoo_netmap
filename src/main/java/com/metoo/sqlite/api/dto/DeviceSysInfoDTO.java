@@ -34,4 +34,5 @@ public class DeviceSysInfoDTO {
     private String os_name;
     private List<String> cpu = new ArrayList<>();
     private List<String> mac_addresses = new ArrayList<>(); // 改为驼峰命名
+    private String device_type;
 }
