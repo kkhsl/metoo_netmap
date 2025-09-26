@@ -73,7 +73,7 @@ public class ProbeManagerController {
                         probe.setIp_addr(null);
                     }
                     // 根据ip地址查询arp表数据获取mac、ipv6等信息
-                    if(StrUtil.isNotEmpty(probe.getIp_addr()) || StrUtil.isNotEmpty(probe.getIpv6())) {
+                    if(StrUtil.isNotEmpty(probe.getIp_addr())) {
                         List<Arp> arpList = arpService.selectObjByMap(MapUtil.of("ipAddress", probe.getIp_addr()));
                         if(CollUtil.isNotEmpty(arpList)){
                             probe.setIp_addr(arpList.get(0).getIp());

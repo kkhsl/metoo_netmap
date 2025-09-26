@@ -50,14 +50,13 @@ public class EncryptManagerController {
 
         try {
             String data = "";
-            String fileName = "";
-            // 保存文件并获取文件所在目录
+            String fileName = file.getOriginalFilename();
             String content = readFileContent(file);
             try {
                 JSONObject.parseObject(content);
                 try {
                     data = EncrypUtils.encrypt(content);
-                    fileName = "encrypt";
+//                    fileName = "encrypt";
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -67,13 +66,13 @@ public class EncryptManagerController {
 
                 try {
                     data = EncrypUtils.decrypt(content);
-                    fileName = "decrypt";
+//                    fileName = "decrypt";
                 } catch (Exception j) {
                     j.printStackTrace();
                 }
             }
             try {
-                Files.write(Paths.get(path, fileName + ".txt"), data.getBytes(),
+                Files.write(Paths.get(path, fileName), data.getBytes(),
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 if(fileName.equals("decrypt")){
                     return ResponseUtil.okMsg("文件解密成功");

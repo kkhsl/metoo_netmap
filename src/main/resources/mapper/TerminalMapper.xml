@@ -278,9 +278,9 @@
         delete from metoo_terminal_detail
     </delete>
 
-    <update id="deleteTableGather">
+    <delete id="deleteTableGather">
         delete from metoo_terminal_detail_gather
-    </update>
+    </delete>
 
     <insert id="copyGatherData">
         INSERT INTO metoo_terminal_detail SELECT * FROM metoo_terminal_detail_gather

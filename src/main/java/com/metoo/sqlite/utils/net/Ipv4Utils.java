@@ -440,6 +440,14 @@ public class Ipv4Utils {
      * @return
      */
     public static boolean ipIsInNet(String ip, String ipArea) {
+        try {
+            if(!verifyIp(ip)){
+                return false;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
 //        if ("127.0.0.1".equals(ip)) {
 //            return true;
 //        }

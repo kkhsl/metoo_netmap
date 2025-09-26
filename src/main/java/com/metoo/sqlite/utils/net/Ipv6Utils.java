@@ -69,6 +69,9 @@ public class Ipv6Utils {
 
     public static boolean isIPv6InCIDR(String ipAddress, String cidr) {
         try {
+            if(!isValidIPv6(ipAddress)){
+                return false;
+            }
             // 分离 IP 地址和前缀长度
             String[] parts = cidr.split("/");
             String network = parts[0];
