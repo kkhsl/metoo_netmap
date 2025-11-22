@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.metoo.sqlite.utils.Global;
 import com.metoo.sqlite.utils.net.Ipv6Utils;
 import com.metoo.sqlite.utils.panabit.PanabitSendMsgUtils.SSLUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.tomcat.util.net.IPv6Utils;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Base64;
 
+@Slf4j
 @Component
 public class MuyunService {
 
@@ -85,6 +87,7 @@ public class MuyunService {
             return response.toString();
         } catch (Exception e) {
             e.printStackTrace();
+            log.error("木云接口调用失败：{}", e.getMessage());
         }
         return "";
     }

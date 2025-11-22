@@ -40,6 +40,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class EncrypUtils {
 
+    public static String encrypt(String plainText) {
+
+
 //    // 128位密钥
 ////    private static byte[] keyHex = Hex.decode("8521479630bacefc9517463820aaffef");
 ////    // 128位初始化向量
@@ -48,11 +51,10 @@ public class EncrypUtils {
 //    private static String keyHex = "3451276098bacefc7723456789aaffef";
 //    private static String ivHex = "badefc33214568704abcdef564980721";
 
-    public static String encrypt(String plainText) {
 
-        byte[] keyBytes = Hex.decode("3451276098bacefc7723456789aaffef");
+        byte[] keyBytes = Hex.decode("a6874a8f4b727058d7db629ee4ad0e28");
 
-        byte[] ivBytes = Hex.decode("badefc33214568704abcdef564980721");
+        byte[] ivBytes = Hex.decode("5dc3fd81bc1cd7151ee2280f0f5fb23c");
 
         // 创建SM4算法实例
         SM4Engine engine = new SM4Engine();
@@ -91,9 +93,9 @@ public class EncrypUtils {
 
     public static String decrypt(String encryptedText) throws InvalidCipherTextException {
 
-        byte[] keyBytes = Hex.decode("3451276098bacefc7723456789aaffef");
+        byte[] keyBytes = Hex.decode("a6874a8f4b727058d7db629ee4ad0e28");
 
-        byte[] ivBytes = Hex.decode("badefc33214568704abcdef564980721");
+        byte[] ivBytes = Hex.decode("5dc3fd81bc1cd7151ee2280f0f5fb23c");
 
 
 //        // 创建SM4算法实例

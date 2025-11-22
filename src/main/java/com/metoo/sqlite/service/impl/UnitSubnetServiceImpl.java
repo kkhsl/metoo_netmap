@@ -118,7 +118,7 @@ public class UnitSubnetServiceImpl implements IUnitSubnetService {
 //                    return ResponseUtil.badArgument("单位名称重复");
 //                }
 //            }
-            Area area = this.areaService.selectObjById(instance.getUnitId());
+            Area area = this.areaService.selectObjByUnitId(instance.getUnitId());
             if(area == null){
                 return ResponseUtil.badArgument("所选单位不存在");
             }else{

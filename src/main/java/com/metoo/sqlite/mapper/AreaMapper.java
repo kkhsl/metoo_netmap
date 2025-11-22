@@ -8,6 +8,8 @@ public interface AreaMapper {
 
     Area selectObjById(Integer id);
 
+    Area selectObjByUnitId(Integer id);
+
     Area selectObjByName(String name);
 
     List<Area> selectObjAll();

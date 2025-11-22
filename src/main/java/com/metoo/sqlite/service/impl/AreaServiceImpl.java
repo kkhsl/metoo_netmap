@@ -20,6 +20,11 @@ public class AreaServiceImpl implements IAreaService {
     }
 
     @Override
+    public Area selectObjByUnitId(Integer id) {
+        return this.areaMapper.selectObjByUnitId(id);
+    }
+
+    @Override
     public Area selectObjByName(String name) {
         return this.areaMapper.selectObjByName(name);
     }

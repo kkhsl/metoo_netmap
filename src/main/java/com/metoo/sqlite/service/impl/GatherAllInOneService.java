@@ -11,6 +11,7 @@ import com.metoo.sqlite.api.dto.DeviceSysInfoDTO;
 import com.metoo.sqlite.api.service.IDeviceSysInfoService;
 import com.metoo.sqlite.core.config.enums.LogStatusType;
 import com.metoo.sqlite.core.config.shiro.ShiroUserHolder;
+import com.metoo.sqlite.date.api.NetmapResultPushApiUtils;
 import com.metoo.sqlite.entity.*;
 import com.metoo.sqlite.gather.common.GatherCacheManager;
 import com.metoo.sqlite.gather.common.PyCommandBuilder;
@@ -22,6 +23,7 @@ import com.metoo.sqlite.manager.api.ApiService;
 import com.metoo.sqlite.manager.api.JsonRequest;
 import com.metoo.sqlite.manager.utils.gather.ProbeToTerminalAndDeviceScan;
 import com.metoo.sqlite.manager.utils.gather.VerifyVendorUtils;
+import com.metoo.sqlite.manager.utils.jx.EncrypUtils;
 import com.metoo.sqlite.manager.utils.jx.JXDataUtils;
 import com.metoo.sqlite.manager.utils.jx.SendKafkaMsg;
 import com.metoo.sqlite.manager.utils.jx.UnitDataUtils;
@@ -110,6 +112,8 @@ public class GatherAllInOneService {
     private IUserService userService;
     @Autowired
     private IDeviceSysInfoService deviceSysInfoService;
+    @Autowired
+    private NetmapResultPushApiUtils netmapResultPushApiUtils;
 
 
     private final ReentrantLock lock = new ReentrantLock();
@@ -422,6 +426,21 @@ public class GatherAllInOneService {
         // 上传数据到平台
 
     }
+
+
+
+//    public void sendNetmapData(String data){
+//
+//        Map params = new HashMap();
+//
+//        params.put("unitName", "测试单位");
+//
+//        params.put("content", EncrypUtils.encrypt("测试"));
+//
+//        netmapResultPushApiUtils.send(params);
+//
+//    }
+
 
     public void uploadDate(String data){
 

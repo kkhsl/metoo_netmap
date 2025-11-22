@@ -29,8 +29,16 @@ public class PanabitService {
 
         log.info("login start ...");
         // 调用发送请求的方法
-        String response = HttpURLConnectionUtils.form_data(url, formFields);
-        log.info("login end ...");
+        String response = null;
+        try {
+            response = HttpURLConnectionUtils.form_data(url, formFields);
+            log.info("派往返回...{}", response);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            log.info("派往返回Error...{}", e.getMessage());
+
+        }
 
 
         if(StringUtil.isNotEmpty(response)){
@@ -65,6 +73,7 @@ public class PanabitService {
             // 调用发送请求的方法
             String response = HttpURLConnectionUtils.form_data(url, formFields);
 
+            log.info("派网返回结果：{}", response);
             if(StringUtil.isNotEmpty(response)){
                 // 从响应中提取 token
                 if(extractCode(response).equals("0")){
