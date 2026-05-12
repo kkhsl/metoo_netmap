@@ -1,10 +1,16 @@
 package com.metoo.sqlite.date.api;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.github.pagehelper.util.StringUtil;
+import com.metoo.sqlite.dto.AutoServeyProbeDTO;
 import com.metoo.sqlite.dto.SessionInfoDto;
 import com.metoo.sqlite.entity.*;
 import com.metoo.sqlite.manager.utils.jx.EncrypUtils;
+import com.metoo.sqlite.manager.utils.jx.UnitDataUtils;
 import com.metoo.sqlite.model.es.EsQueryService;
 import com.metoo.sqlite.service.*;
 import com.metoo.sqlite.service.impl.PublicService;
@@ -15,8 +21,10 @@ import com.metoo.sqlite.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @className: NetmapApiService
@@ -38,6 +46,8 @@ public class NetmapApiService {
     private ILicenseService licenseService;
     @Autowired
     private AesEncryptUtils aesEncryptUtils;
+    @Autowired
+    private UnitDataUtils unitDataUtils;
 
     public String getEncryptedData() {
         String data = getNetmapData();
@@ -128,5 +138,24 @@ public class NetmapApiService {
             return list;
         }
         return new ArrayList<>();
+    }
+
+    /**
+     * 获取上传数据并生成文件
+     * @return
+     */
+    public File getUploadFile(Long unitId,String model){
+        try {
+            String fileData= unitDataUtils.getData(false,model);
+             String encryptedData = EncrypUtils.encrypt(fileData);
+            if(unitId==null){
+                unitId=this.licenseService.queryUnitId();
+            }
+            String fileName = unitId +"_cf"+".txt";
+           return DataFileWrite.writeAndGetFile(encryptedData, fileName);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

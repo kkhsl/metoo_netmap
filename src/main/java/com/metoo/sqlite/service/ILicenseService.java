@@ -19,4 +19,5 @@ public interface ILicenseService {
 
     int update(License instance);
 
+    Long queryUnitId();
 }

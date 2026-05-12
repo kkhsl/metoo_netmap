@@ -1,9 +1,9 @@
 package com.metoo.sqlite.manager.utils.jx;
 
+import com.metoo.sqlite.entity.Sysconfig;
+import com.metoo.sqlite.service.ISysconfigService;
 import lombok.extern.slf4j.Slf4j;
-import org.bouncycastle.crypto.BlockCipher;
 import org.bouncycastle.crypto.BufferedBlockCipher;
-import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.InvalidCipherTextException;
 import org.bouncycastle.crypto.engines.SM4Engine;
 import org.bouncycastle.crypto.modes.CBCBlockCipher;
@@ -11,15 +11,11 @@ import org.bouncycastle.crypto.paddings.PaddedBufferedBlockCipher;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.crypto.params.ParametersWithIV;
 import org.bouncycastle.util.encoders.Hex;
-import org.junit.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.IOException;
+import javax.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
-import java.util.stream.Collectors;
 
 /**
  * SM4是一种对称加密算法，也称为国密算法，由中国国家密码管理局设计。
@@ -36,14 +32,21 @@ import java.util.stream.Collectors;
  * 使用了128位的密钥和初始化向量（IV）。
  * 使用CBC模式进行加密，并且采用了填充方式（PaddedBufferedBlockCipher）来处理数据块大小不足的情况
  */
-
 @Slf4j
+@Component
 public class EncrypUtils {
 
-    public static String encrypt(String plainText) {
+    private static ISysconfigService sysconfigService;
 
+    @Autowired
+    private ISysconfigService service;
 
-//    // 128位密钥
+    @PostConstruct
+    public void init() {
+        sysconfigService = service;
+    }
+
+    //    // 128位密钥
 ////    private static byte[] keyHex = Hex.decode("8521479630bacefc9517463820aaffef");
 ////    // 128位初始化向量
 ////    private static byte[] ivHex = Hex.decode("badefc96374185207abcdef357984610");
@@ -51,146 +54,79 @@ public class EncrypUtils {
 //    private static String keyHex = "3451276098bacefc7723456789aaffef";
 //    private static String ivHex = "badefc33214568704abcdef564980721";
 
+    /**
+     * 自动从数据库获取密钥进行加密
+     */
+    public static String encrypt(String plainText) {
+        String keyHex = getValueByKey("key-hex");
+        String ivHex = getValueByKey("iv-hex");
+        return encrypt(keyHex, ivHex, plainText);
+    }
 
-        byte[] keyBytes = Hex.decode("a6874a8f4b727058d7db629ee4ad0e28");
+    /**
+     * 自动从数据库获取密钥进行解密
+     */
+    public static String decrypt(String encryptedText) {
+        String keyHex = getValueByKey("key-hex");
+        String ivHex = getValueByKey("iv-hex");
+        return decrypt(keyHex, ivHex, encryptedText);
+    }
 
-        byte[] ivBytes = Hex.decode("5dc3fd81bc1cd7151ee2280f0f5fb23c");
-
-        // 创建SM4算法实例
-        SM4Engine engine = new SM4Engine();
-
-        // CBC模式
-        PaddedBufferedBlockCipher cipher=new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        CipherParameters params = new ParametersWithIV(new KeyParameter(keyBytes), ivBytes);
-
-        // 初始化加密
-        cipher.init(true, params);
-
-        // 加密数据
-        /**
-         * StandardCharsets.UTF_8：UTF-8编码，适合于多语言环境和大部分文本数据。
-         * StandardCharsets.UTF_16：UTF-16编码，用于处理Unicode字符。
-         * StandardCharsets.ISO_8859_1：ISO Latin-1编码，适合于西欧语言。
-         */
-        byte[] input = plainText.getBytes(StandardCharsets.UTF_8); // ENCODING
-
-        byte[] output = new byte[cipher.getOutputSize(input.length)];
-
-        int outputLength = cipher.processBytes(input, 0, input.length, output, 0);
-
+    public static String encrypt(String keyHex, String ivHex, String plainText) {
         try {
-            cipher.doFinal(output, outputLength);
-            // 加密结果
-            return Hex.toHexString(output).toUpperCase();
-        } catch (InvalidCipherTextException e) {
-            e.printStackTrace();
+            byte[] keyBytes = Hex.decode(keyHex);
+            byte[] ivBytes = Hex.decode(ivHex);
+            byte[] input = plainText.getBytes(StandardCharsets.UTF_8);
+
+            BufferedBlockCipher cipher = getCipher(true, keyBytes, ivBytes);
+            byte[] output = new byte[cipher.getOutputSize(input.length)];
+            int len = cipher.processBytes(input, 0, input.length, output, 0);
+            int finalLen = cipher.doFinal(output, len);
+            byte[] actualOutput = new byte[len + finalLen];
+            System.arraycopy(output, 0, actualOutput, 0, len + finalLen);
+
+            return Hex.toHexString(actualOutput).toUpperCase();
+        } catch (Exception e) {
+            log.error("SM4加密失败: {}", e.getMessage());
+            throw new RuntimeException("Encryption failed", e);
         }
-
-       return "";
     }
 
+    public static String decrypt(String keyHex, String ivHex, String encryptedText) {
+        try {
+            byte[] keyBytes = Hex.decode(keyHex);
+            byte[] ivBytes = Hex.decode(ivHex);
+            byte[] input = Hex.decode(encryptedText);
 
-    public static String decrypt(String encryptedText) throws InvalidCipherTextException {
-
-        byte[] keyBytes = Hex.decode("a6874a8f4b727058d7db629ee4ad0e28");
-
-        byte[] ivBytes = Hex.decode("5dc3fd81bc1cd7151ee2280f0f5fb23c");
-
-
-//        // 创建SM4算法实例
-//        SM4Engine engine = new SM4Engine();
-//
-//        // CBC模式
-//        PaddedBufferedBlockCipher cipher=new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        BlockCipher engine = new SM4Engine();
-        // CBC模式
-        BufferedBlockCipher cipher = new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        // 初始化解密
-        cipher.init(false, new ParametersWithIV(new KeyParameter(keyBytes), ivBytes));
-
-        // 解密数据
-        byte[] encryptedBytes = Hex.decode(encryptedText);
-
-        byte[] decryptedBytes = new byte[cipher.getOutputSize(encryptedBytes.length)];
-        int decryptedLength = cipher.processBytes(encryptedBytes, 0, encryptedBytes.length, decryptedBytes, 0);
-        cipher.doFinal(decryptedBytes, decryptedLength);
-
-        // 解密结果
-        String decryptedText = new String(decryptedBytes, StandardCharsets.UTF_8).trim();
-
-        return decryptedText;
+            BufferedBlockCipher cipher = getCipher(false, keyBytes, ivBytes);
+            byte[] output = new byte[cipher.getOutputSize(input.length)];
+            int len = cipher.processBytes(input, 0, input.length, output, 0);
+            int finalLen = cipher.doFinal(output, len);
+            return new String(output, 0, len + finalLen, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("SM4解密失败: {}", e.getMessage());
+            throw new RuntimeException("Decryption failed", e);
+        }
     }
 
-    // 加密  plaintext:明文信息
-    public static String encrypt(String keyHex, String ivHex, String plainText) throws Exception {
-
-        byte[] keyBytes = Hex.decode(keyHex);
-
-        byte[] ivBytes = Hex.decode(ivHex);
-
-        // 创建SM4算法实例
+    private static BufferedBlockCipher getCipher(boolean forEncryption, byte[] key, byte[] iv) {
         SM4Engine engine = new SM4Engine();
-
-        // CBC模式
-        PaddedBufferedBlockCipher cipher=new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        CipherParameters params = new ParametersWithIV(new KeyParameter(keyBytes), ivBytes);
-
-        // 初始化加密
-        cipher.init(true, params);
-
-        // 加密数据
-        /**
-         * StandardCharsets.UTF_8：UTF-8编码，适合于多语言环境和大部分文本数据。
-         * StandardCharsets.UTF_16：UTF-16编码，用于处理Unicode字符。
-         * StandardCharsets.ISO_8859_1：ISO Latin-1编码，适合于西欧语言。
-         */
-        byte[] input = plainText.getBytes(StandardCharsets.UTF_8); // ENCODING
-
-        byte[] output = new byte[cipher.getOutputSize(input.length)];
-
-        int outputLength = cipher.processBytes(input, 0, input.length, output, 0);
-
-        cipher.doFinal(output, outputLength);
-
-        // 加密结果
-        return Hex.toHexString(output).toUpperCase();
+        // CBC 模式 + PKCS7 填充 (Bouncy Castle 默认使用 PKCS7)
+        PaddedBufferedBlockCipher cipher = new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
+        cipher.init(forEncryption, new ParametersWithIV(new KeyParameter(key), iv));
+        return cipher;
     }
 
-    public static String decrypt(String keyHex, String ivHex, String encryptedText) throws InvalidCipherTextException {
-
-        byte[] keyBytes = Hex.decode(keyHex);
-
-        byte[] ivBytes = Hex.decode(ivHex);
-
-
-//        // 创建SM4算法实例
-//        SM4Engine engine = new SM4Engine();
-//
-//        // CBC模式
-//        PaddedBufferedBlockCipher cipher=new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        BlockCipher engine = new SM4Engine();
-        // CBC模式
-        BufferedBlockCipher cipher = new PaddedBufferedBlockCipher(new CBCBlockCipher(engine));
-
-        // 初始化解密
-        cipher.init(false, new ParametersWithIV(new KeyParameter(keyBytes), ivBytes));
-
-        // 解密数据
-        byte[] encryptedBytes = Hex.decode(encryptedText);
-
-        byte[] decryptedBytes = new byte[cipher.getOutputSize(encryptedBytes.length)];
-        int decryptedLength = cipher.processBytes(encryptedBytes, 0, encryptedBytes.length, decryptedBytes, 0);
-        cipher.doFinal(decryptedBytes, decryptedLength);
-
-        // 解密结果
-        String decryptedText = new String(decryptedBytes, StandardCharsets.UTF_8).trim();
-
-        return decryptedText;
+    private static String getValueByKey(String key) {
+        if (sysconfigService == null) {
+            throw new RuntimeException("EncrypUtils未初始化，sysconfigService为null");
+        }
+        Sysconfig sysconfig = sysconfigService.getByKey(key);
+        if (sysconfig == null || sysconfig.getConfigValue() == null || sysconfig.getConfigValue().isEmpty()) {
+            log.error("系统配置项 {} 缺失", key);
+            throw new RuntimeException("系统配置密钥为空");
+        }
+        return sysconfig.getConfigValue();
     }
 
 }

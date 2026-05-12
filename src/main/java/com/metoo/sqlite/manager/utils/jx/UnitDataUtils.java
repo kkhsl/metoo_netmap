@@ -1,8 +1,12 @@
 package com.metoo.sqlite.manager.utils.jx;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.github.pagehelper.util.StringUtil;
+import com.metoo.sqlite.dto.AutoServeyProbeDTO;
 import com.metoo.sqlite.dto.SessionInfoDto;
 import com.metoo.sqlite.entity.*;
 import com.metoo.sqlite.model.es.EsQueryService;
@@ -19,6 +23,7 @@ import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Component
 public class UnitDataUtils {
@@ -55,7 +60,7 @@ public class UnitDataUtils {
     public String getEncryptedData() {
         String encryptedData = "";
 
-        String data = getData();
+        String data = getData(false,"0");
 
         try {
             encryptedData = EncrypUtils.encrypt(data);
@@ -224,7 +229,7 @@ public class UnitDataUtils {
             }
 
         }else{
-            String data = getData();
+            String data = getData(true,"1");
             try {
                 encryptedData = EncrypUtils.encrypt(data);
                 String time = DateTools.getCurrentDate();
@@ -368,133 +373,121 @@ public class UnitDataUtils {
 
     }
 
-    public String getData() {
+    public String getData(boolean needFlag,String model) {
         Map data = new HashMap();
-
         data.put("areaInfo", new HashMap<>());
-        data.put("gatewayInfo", new ArrayList<>());
-        data.put("deviceInfo", new ArrayList<>());
-        data.put("deviceScanInfo", new ArrayList<>());
-        data.put("terminalInfo", new ArrayList<>());
-        data.put("probe", getProbe());
+        LicenseVo license;
         try {
-            List<GatewayInfo> gatewayInfoList = this.gatewayInfoService.selectObjByMap(null);
-            List<GatewayInfoVo> list1 = new ArrayList();
-            if (gatewayInfoList.size() > 0) {
-                //                gatewayInfoList.forEach();
-                for (GatewayInfo gatewayInfo : gatewayInfoList) {
-                    GatewayInfoVo vo = new GatewayInfoVo(gatewayInfo.getOperator(), gatewayInfo.getPort(), gatewayInfo.getIp_address()
-                            , gatewayInfo.getIpv6_address(), gatewayInfo.getDeviceName());
-
-                    list1.add(vo);
-                }
-            }
-            data.put("gatewayInfo", list1);
-
-            List<Terminal> terminalList = this.terminalService.selectObjByMap(null);
-            List<TerminalInfoVo> list2 = new ArrayList();
-            if (terminalList.size() > 0) {
-                for (Terminal terminal : terminalList) {
-                    TerminalInfoVo vo = null;
-                    if("2".equals(terminal.getActive_port())){
-                        vo = new TerminalInfoVo(terminal.getMac(), null, null, terminal.getOs(),
-                                terminal.getIpv4addr(), terminal.getIpv6addr(), terminal.getMacvendor(), terminal.getManufacturer(),
-                                terminal.getModel(), terminal.getOs1(), terminal.getOs_name(), terminal.getCpu(), terminal.getMac_addresses());
-                    }else{
-                        vo = new TerminalInfoVo(terminal.getMac(), terminal.getService(), terminal.getActive_port(), terminal.getOs(),
-                                terminal.getIpv4addr(), terminal.getIpv6addr(), terminal.getMacvendor(), terminal.getManufacturer(),
-                                terminal.getModel(), terminal.getOs1(), terminal.getOs_name(), terminal.getCpu(), terminal.getMac_addresses());
-                    }
-//                    terminals.add(vo);
-//                    TerminalInfoVo vo = new TerminalInfoVo(terminal.getMac(), terminal.getService(), terminal.getActive_port(), terminal.getOs(),
-//                            terminal.getIpv4addr(), terminal.getIpv6addr(), terminal.getMacvendor());
-                    list2.add(vo);
-                }
-            }
-            data.put("terminalInfo", list2);
-
-            List<Device> deviceList = this.deviceService.selectObjByMap(null);
-            List<DeviceInfoVo> list3 = new ArrayList();
-            if (deviceList.size() > 0) {
-                for (Device device : deviceList) {
-                    DeviceInfoVo vo = new DeviceInfoVo(device.getModel(), device.getDeviceTypeId().toString(), device.getDeviceVendorId().toString(), device.getVersion(),
-                            device.getName(), device.getIp(), device.getIpv6_address(), device.getIpv6Forward(), device.getIpv6_keyword(), device.getIpv6Addrcount());
-                    list3.add(vo);
-                }
-            }
-            data.put("deviceInfo", list3);
-
-            List<DeviceScan> deviceScanList = this.deviceScanService.selectObjByMap(null);
-            List<DeviceScanInfoVo> lsit4 = new ArrayList();
-            if (deviceList.size() > 0) {
-                for (DeviceScan deviceScan : deviceScanList) {
-                    DeviceScanInfoVo vo = new DeviceScanInfoVo(deviceScan.getDevice_ipv4(),
-                            deviceScan.getDevice_ipv6(), deviceScan.getDevice_product(), deviceScan.getMac(), deviceScan.getMacVendor());
-                    lsit4.add(vo);
-                }
-            }
-            data.put("deviceScanInfo", lsit4);
-
-            data.put("sessionInfo", null);
-            boolean flag = this.deviceService.verifyLogDevice();
-            if(!flag){
-                // 补充es查询后数据
-                String beginTime = DateTools.getCreateTime();
-                int temLogId = publicService.createSureyingLog("日志分析", beginTime, 1, null, 9);
-                try {
-                    SessionInfoDto SessionInfoDto = esQuery.querySessionInfo();
-                    data.put("sessionInfo", SessionInfoDto);
-                    publicService.updateSureyingLog(temLogId, 2);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    publicService.updateSureyingLog(temLogId, 3);
-                }
-            }
-
-            // probe数据
-
-
+            // areainfo
             List<License> licenseList = this.licenseService.query();
             if (licenseList.size() > 0) {
                 License obj = licenseList.get(0);
-
                 String licenseInfo = this.aesEncryptUtils.decrypt(obj.getLicense());
-                System.out.println("====licenseInfo:" + licenseInfo);
-                LicenseVo license = JSONObject.parseObject(licenseInfo, LicenseVo.class);
-
-                Map areaInfo = new HashMap();
-                areaInfo.put("unitId", license.getUnit_id());
-                areaInfo.put("unit", license.getUnit());
-                areaInfo.put("area", license.getArea());
-                areaInfo.put("city", license.getCity());
-                areaInfo.put("version", license.getVersion());
-                areaInfo.put("date", getDate());
-                data.put("areaInfo", areaInfo);
+                license = JSONObject.parseObject(licenseInfo, LicenseVo.class);
+                    Map areaInfo = new HashMap();
+                    areaInfo.put("unitId", license.getUnit_id());
+                    areaInfo.put("unit", license.getUnit());
+                    areaInfo.put("area", license.getArea());
+                    areaInfo.put("city", license.getCity());
+                    areaInfo.put("version", license.getVersion());
+                    areaInfo.put("date", getDate());
+                    data.put("areaInfo", areaInfo);
+            }else{
+                throw new RuntimeException("获取当前客户端信息出错了");
             }
+            data.put("probe", new ArrayList<>());
+            List<AutoServeyProbeDTO> probeResultList=new ArrayList<>();
+            List<Terminal> terminalList = this.terminalService.selectObjByMap(null);
+            Map<String, List<Probe>> groupByMac =new HashMap<>(8);
+            List<Probe> probeList = getProbe();
+            if(CollUtil.isNotEmpty(probeList)){
+             groupByMac = probeList.stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.groupingBy(
+                            probe -> probe.getMac() == null ? "unknown" : probe.getMac(),
+                            LinkedHashMap::new,
+                            Collectors.toList()
+                    ));
+            }
+            if(CollUtil.isNotEmpty(probeList)){
+                for (Probe probe : probeList) {
+                    AutoServeyProbeDTO temp = new AutoServeyProbeDTO();
+                    temp.setIpAddr(probe.getIp_addr());
+                    temp.setIpv6(probe.getIpv6());
+                    temp.setMac(probe.getMac());
+                    temp.setMacVendor(probe.getMac_vendor());
+                    temp.setOsFamily(probe.getOs_family());
+                    temp.setOsGen(probe.getOs_gen());
+                    temp.setScanTime(probe.getScan_time());
+                    temp.setDeviceType(StringUtil.isEmpty(probe.getDevice_type()) ? "terminal" : probe.getDevice_type());
+                    // 佐证数据
+                    temp.setEvidence(JSONUtil.toJsonStr(groupByMac.get(probe.getMac())));
+                    temp.setModel(model);
+                    temp.setIdentifier(StrUtil.isNotEmpty(license.getSupplierId())&& "1".equals(license.getSupplierId())?"1":"0");
+
+                    // 国产化
+                    if(probe.getOs_gen() != null && (probe.getOs_gen().toLowerCase().contains("kylin".toLowerCase())
+                            || probe.getOs_gen().toLowerCase().contains("deep".toLowerCase())
+                            || probe.getOs_gen().toLowerCase().contains("UOS".toLowerCase()))){
+                        temp.setIsLocalize(0);
+                    }else{
+                        temp.setIsLocalize(1);
+                    }
+
+                    probeResultList.add(temp);
+                }
+                data.put("probe", probeResultList);
+            }
+//            if(CollUtil.isNotEmpty(terminalList)){
+//                for (Terminal vo : terminalList) {
+//                    AutoServeyProbeDTO temp = new AutoServeyProbeDTO();
+//                    temp.setIpAddr(vo.getIpv4addr());
+//                    temp.setIpv6(vo.getIpv6addr());
+//                    temp.setMac(vo.getMac());
+//                    temp.setMacVendor(vo.getMacvendor());
+//                    temp.setOsFamily(vo.getOs_name());
+//                    temp.setOsGen(vo.getOs());
+//                    temp.setScanTime(vo.getCreateTime());
+//                    temp.setDeviceType(StringUtil.isEmpty(vo.getDevice_type()) ? "terminal" : vo.getDevice_type());
+//                    // 佐证数据
+//                    temp.setEvidence(JSONUtil.toJsonStr(groupByMac.get(vo.getMac())));
+//                    temp.setModel(model);
+//                    temp.setIdentifier(StrUtil.isNotEmpty(license.getSupplierId())&& "1".equals(license.getSupplierId())?"1":"0");
+//
+//
+//                    if(vo.getOs().toLowerCase().contains("kylin".toLowerCase()) || vo.getOs().toLowerCase().contains("deep".toLowerCase())
+//                            || vo.getOs().toLowerCase().contains("UOS".toLowerCase()) ){
+//                        temp.setIsLocalize(0);
+//                    }else{
+//                        temp.setIsLocalize(1);
+//                    }
+//
+//                    probeResultList.add(temp);
+//                }
+//                data.put("probe", probeResultList);
+//            }
+            if(needFlag) {
+                // 标记需要更新日志
+                boolean flag = this.deviceService.verifyLogDevice();
+                if (!flag) {
+                    // 补充es查询后数据
+                    String beginTime = DateTools.getCreateTime();
+                    int temLogId = publicService.createSureyingLog("日志分析", beginTime, 1, null, 9);
+                    try {
+                        publicService.updateSureyingLog(temLogId, 2);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        publicService.updateSureyingLog(temLogId, 3);
+                    }
+                }
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }
 
         String json = JSONObject.toJSONString(data, SerializerFeature.WriteMapNullValue);
         return json;
-////        写入文件
-//        try {
-//            // 创建一个 ObjectMapper 实例
-//            ObjectMapper mapper = new ObjectMapper();
-//            // 创建一个带有默认漂亮打印功能的 ObjectWriter 实例
-//            ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
-//            String jsonString = writer.writeValueAsString(data);
-//            DataFileWrite.write(jsonString, "unencrypt.txt");
-//        } catch (JsonProcessingException e) {
-//            e.printStackTrace();
-//        }
-
-
-//        org.json.JSONObject jsonObject = new org.json.JSONObject(new JSONTokener(org.json.JSONObject.valueToString(data)));
-//        String formattedJson = jsonObject.toString(4); // 缩进4个空格
-//        String jsonString = JSONObject.toJSONString(data, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue);
-//        String jsonString = ObjectWriter.writerWithDefaultPrettyPrinter(data, SerializerFeature.PrettyFormat, SerializerFeature.WriteMapNullValue);
-
     }
 
     // probe

@@ -178,4 +178,37 @@ public class DataFileWrite {
             e.printStackTrace();
         }
     }
+
+    public static File writeAndGetFile(String args, String fileName) {
+        // 要写入的字符串数据
+        String data = args;
+
+        // 项目所在目录的相对路径
+        Path projectDir = Paths.get("").toAbsolutePath();
+
+        // files/upload 文件夹的路径
+        Path uploadDir = projectDir.resolve(Global.encrypt_path);
+
+        // 确保目录存在
+        try {
+            Files.createDirectories(uploadDir);
+        } catch (IOException e) {
+            System.err.println("创建目录失败: " + e.getMessage());
+            return null;
+        }
+
+        // 要写入的文件路径
+        Path filePath = uploadDir.resolve(fileName);
+
+        // 将字符串数据写入文件
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(
+                new FileOutputStream(filePath.toFile()), StandardCharsets.UTF_8))) {
+            writer.write(data);
+            System.out.println("数据写入成功: " + filePath);
+            return filePath.toFile();  // 返回文件对象
+        } catch (IOException e) {
+            System.err.println("写入文件失败: " + e.getMessage());
+            return null;
+        }
+    }
 }

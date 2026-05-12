@@ -152,5 +152,30 @@ public class LicenseServiceImpl implements ILicenseService {
     public int update(License instance) {
         return this.licenseMapper.update(instance);
     }
+    @Override
+    public Long queryUnitId() {
+        List<License> licenseList = query();
+        if(licenseList.size() > 0){
+            License obj = licenseList.get(0);
+            String uuid = SystemInfoUtils.getWindowsBiosUUID();
+            if(uuid.equals(obj.getSystemSN())){
+                try {
+                    String licenseInfo = this.aesEncryptUtils.decrypt(obj.getLicense());
+                    if(StringUtil.isEmpty(licenseInfo)){
+                        return null;
+                    }
 
+                    LicenseVo license = JSONObject.parseObject(licenseInfo, LicenseVo.class);
+
+                    if(license.getUnit_id() != null){
+                        return Long.parseLong(license.getUnit_id());
+                    }
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return null;
+    }
 }

@@ -92,11 +92,11 @@ public class Shiro2Config {
         // 配置过滤器链
 
         filterChainDefinitionMap.put("/py/**", "anon");
-        filterChainDefinitionMap.put("/files/encrypt/decrypt", "anon");
+        filterChainDefinitionMap.put("/files/encrypt/decrypt/general/**", "anon");
         filterChainDefinitionMap.put("/api/**", "anon");
 
 
-//        filterChainDefinitionMap.put("/admin/**", "anon");
+//        filterChainDefinitionMap.put("/admin/**", "anon");http://127.0.0.1:8389/files/encrypt/decrypt/general
 
 
         filterChainDefinitionMap.put("/admin/captcha", "anon");

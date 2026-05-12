@@ -3,6 +3,7 @@ package com.metoo.sqlite.manager;
 import cn.hutool.core.map.MapUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.util.StringUtil;
+import com.metoo.sqlite.date.api.AutoSurveyUploadApiService;
 import com.metoo.sqlite.date.api.NetmapApiService;
 import com.metoo.sqlite.date.api.NetmapResultPushApiUtils;
 import com.metoo.sqlite.entity.*;
@@ -27,6 +28,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -82,7 +85,8 @@ public class GatherManagerController {
     private NetmapResultPushApiUtils netmapResultPushApiUtils;
     @Autowired
     private NetmapApiService netmapApiService;
-
+    @Resource
+    private AutoSurveyUploadApiService uploadApiService;
     @Autowired
     public GatherManagerController(ApiService apiService) {
         this.apiService = apiService;
@@ -95,8 +99,8 @@ public class GatherManagerController {
     @GetMapping("/survey-results")
     @ApiOperation(value = "推送测绘结果", notes = "推送测绘结果")
     public Result pushSurveyResults() {
-        String data = netmapApiService.getNetmapData();
-        String result = netmapResultPushApiUtils.send(data);
+        File uploadFile = netmapApiService.getUploadFile(null,"0");
+        String result = uploadApiService.uploadFile(uploadFile);
         if(result == null || "".equals(result)){
             return ResponseUtil.error("推送失败，推送地址错误");
         }

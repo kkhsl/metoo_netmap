@@ -49,5 +49,6 @@ public class LicenseVo {
     @ApiModelProperty("单位名称")
     private String unit;
 
-
+    @ApiModelProperty("改造商编码")
+    private String supplierId;
 }
