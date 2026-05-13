@@ -34,6 +34,7 @@ import com.metoo.sqlite.utils.ResponseUtil;
 import com.metoo.sqlite.utils.date.DateTools;
 import com.metoo.sqlite.utils.elasticsearch.EsUtils;
 import com.metoo.sqlite.utils.file.FileUtils;
+import com.metoo.sqlite.utils.probe.SqlFileExecutor;
 import com.metoo.sqlite.vo.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -114,7 +115,8 @@ public class GatherAllInOneService {
     private IDeviceSysInfoService deviceSysInfoService;
     @Autowired
     private NetmapResultPushApiUtils netmapResultPushApiUtils;
-
+    @Autowired
+    private SqlFileExecutor sqlFileExecutor;
 
     private final ReentrantLock lock = new ReentrantLock();
     /**
@@ -555,6 +557,12 @@ public class GatherAllInOneService {
             publicService.updateSureyingLog(probeLogId, 3);
         }
         log.info("Probe end===============");
+
+        try {
+            sqlFileExecutor.executeSqlFile();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         return null;
     }
