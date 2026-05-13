@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.metoo.sqlite.mapper.ProbeFinalMapper">
+
+    <!-- 根据MAC地址和IP查询 -->
+    <select id="selectByMacAndIp" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM metoo_probe_bck_final
+        WHERE mac = #{mac} AND ipv4 = #{ipv4}
+        ORDER BY time DESC
+    </select>
+
+
+</mapper>
