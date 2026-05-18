@@ -1,5 +1,9 @@
 package com.metoo.sqlite.entity;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.Date;
 
 /**
@@ -9,6 +13,9 @@ import java.util.Date;
  * @date: 2026/5/12 17:56
  * @version: 1.0
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ProbeFinal {
 
     /** IPv4地址 */

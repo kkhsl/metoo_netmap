@@ -151,7 +151,7 @@ public class NetmapApiService {
             if(unitId==null){
                 unitId=this.licenseService.queryUnitId();
             }
-            String fileName = unitId +"_cf"+".txt";
+            String fileName = unitId +"_sy"+".txt";
            return DataFileWrite.writeAndGetFile(encryptedData, fileName);
         } catch (Exception e) {
             e.printStackTrace();

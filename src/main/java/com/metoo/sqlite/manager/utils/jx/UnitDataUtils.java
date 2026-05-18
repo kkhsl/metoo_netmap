@@ -50,6 +50,8 @@ public class UnitDataUtils {
     private IAreaService areaService;
     @Autowired
     private IProbeService probeService;
+    @Autowired
+    private IProbeFinalService probeFinalService;
 
     public static String getDate() {
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -434,10 +436,21 @@ public class UnitDataUtils {
                         temp.setIsLocalize(1);
                     }
 
+                    // 查询probeFinal表，获取设备类型
+                    List<ProbeFinal> probeFinals = probeFinalService.selectByMac(probe.getMac());
+                    if(probeFinals.size() > 0){
+                        String deviceType = probeFinals.get(0).getDeviceType();
+                        if(!deviceType.equals("desktop") || !deviceType.equals("server")){
+                            temp.setDeviceType("terminal ");
+                        }else{
+                            temp.setDeviceType(deviceType);
+                        }
+                    }
                     probeResultList.add(temp);
                 }
                 data.put("probe", probeResultList);
             }
+
 //            if(CollUtil.isNotEmpty(terminalList)){
 //                for (Terminal vo : terminalList) {
 //                    AutoServeyProbeDTO temp = new AutoServeyProbeDTO();

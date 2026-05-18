@@ -26,6 +26,7 @@ import com.metoo.sqlite.utils.ResponseUtil;
 import com.metoo.sqlite.utils.date.DateTools;
 import com.metoo.sqlite.utils.encryption.AesEncryptUtils;
 import com.metoo.sqlite.utils.license.SystemInfoUtils;
+import com.metoo.sqlite.utils.probe.SqlFileExecutor;
 import com.metoo.sqlite.vo.LicenseVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,6 +69,17 @@ public class GatherTestManagerController {
     private NetmapApiService netmapApiService;
     @Autowired
     private NetmapResultPushApiUtils netmapResultPushApiUtils;
+    @Autowired
+    private SqlFileExecutor sqlFileExecutor;
+
+    @GetMapping("/probeFinal")
+    public void probeFinal(){
+        try {
+            sqlFileExecutor.executeSqlFile();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     @GetMapping("/netmap")
     public String netmap(){

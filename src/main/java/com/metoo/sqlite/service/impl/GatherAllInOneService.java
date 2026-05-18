@@ -551,18 +551,18 @@ public class GatherAllInOneService {
             List list = this.probeService.selectObjByMap(null);
             log.info("chuangfa + os_scan========================================：" + JSONObject.toJSONString(list));
 
+
+            try {
+                sqlFileExecutor.executeSqlFile();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
             return null;
         } catch (Exception e) {
             log.error("资产扫描异常2：{}", e.getMessage());
             publicService.updateSureyingLog(probeLogId, 3);
         }
         log.info("Probe end===============");
-
-        try {
-            sqlFileExecutor.executeSqlFile();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
 
         return null;
     }

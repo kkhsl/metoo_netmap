@@ -32,15 +32,13 @@ public class SqlFileExecutor {
     private final static String FILENAME = "metoo_probe_tag.sql";
 
     /**
-     * 执行 resources/sql/ 目录下的 SQL 文件（SQLite 优化版）
-     * @param fileName 文件名，如 "migrate.sql"
      */
     public void executeSqlFile() {
         String classpathPath = "sql/" + FILENAME;
         ClassPathResource resource = new ClassPathResource(classpathPath);
 
         if (!resource.exists()) {
-            throw new RuntimeException("SQL 文件不存在: " + classpathPath);
+            throw new RuntimeException("文件不存在: " + classpathPath);
         }
 
         try (BufferedReader reader = new BufferedReader(
@@ -64,24 +62,20 @@ public class SqlFileExecutor {
                 System.out.println("执行: " + trimmed.substring(0, Math.min(50, trimmed.length())) + "...");
             }
 
-            System.out.println("SQL 文件执行成功: ");
+            System.out.println("执行成功: ");
         } catch (Exception e) {
-            throw new RuntimeException("执行 SQL 文件失败: " + e.getMessage(), e);
+            throw new RuntimeException("执行失败: " + e.getMessage(), e);
         }
     }
 
     public static void main(String[] args) {
-        // SQLite 数据库连接路径（根据实际修改）
-        String url = "jdbc:sqlite:C:\\Users\\hkk\\Desktop\\temp\\init\\otbj1aaxy";  // 修改为你的数据库路径
-
+        String url = "jdbc:sqlite:C:\\Users\\hkk\\Desktop\\temp\\init\\otbj1aaxy";
         try (Connection conn = DriverManager.getConnection(url)) {
             ClassPathResource resource = new ClassPathResource("sql/metoo_probe_tag.sql");
-
             if (!resource.exists()) {
                 System.err.println("文件不存在");
                 return;
             }
-
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
                  Statement stmt = conn.createStatement()) {
@@ -97,14 +91,14 @@ public class SqlFileExecutor {
                     }
                     stmt.execute(trimmed);
                     count++;
-                    System.out.println("✓ 执行第 " + count + " 条: " +
+                    System.out.println("执行第 " + count + " 条: " +
                             trimmed.substring(0, Math.min(30, trimmed.length())) + "...");
                 }
 
-                System.out.println("\n✅ 执行完成！共执行 " + count + " 条 SQL");
+                System.out.println("执行完成！共执行 " + count + " 条 SQL");
             }
         } catch (Exception e) {
-            System.err.println("❌ 执行失败: " + e.getMessage());
+            System.err.println("执行失败: " + e.getMessage());
             e.printStackTrace();
         }
     }

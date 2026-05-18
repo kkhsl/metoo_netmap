@@ -3,11 +3,31 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.metoo.sqlite.mapper.ProbeFinalMapper">
 
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.metoo.sqlite.entity.ProbeFinal">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="ipv4" property="ipv4" jdbcType="VARCHAR"/>
+        <result column="ipv6" property="ipv6" jdbcType="VARCHAR"/>
+        <result column="mac" property="mac" jdbcType="VARCHAR"/>
+        <result column="device_type" property="deviceType" jdbcType="VARCHAR"/>
+        <result column="OS" property="os" jdbcType="VARCHAR"/>
+        <result column="device_vendor" property="deviceVendor" jdbcType="VARCHAR"/>
+        <result column="time" property="time" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ipv4, ipv6, mac, device_type, OS, device_vendor, time
+    </sql>
+
     <!-- 根据MAC地址和IP查询 -->
-    <select id="selectByMacAndIp" resultMap="BaseResultMap">
+    <select id="selectByMac" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List"/>
         FROM metoo_probe_bck_final
-        WHERE mac = #{mac} AND ipv4 = #{ipv4}
+        <where>
+            <if test="mac != null and mac != ''">
+                AND mac = #{mac}
+            </if>
+        </where>
         ORDER BY time DESC
     </select>
 
